@@ -1,5 +1,10 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
+from base_datos.pacientes_db import (
+    guardar_paciente,
+    obtener_pacientes,
+    generar_id_paciente
+)
 
 class ModuloPacientes:
 
@@ -7,7 +12,19 @@ class ModuloPacientes:
 
         self.contenedor = contenedor
         self.crear_interfaz ()
+        self.cargar_pacientes ()
 
+#Validar pacientes
+    def validar_nombres ( self, texto ):
+        if texto == "":
+            return True
+
+        return all (
+            caracter.isalpha () or caracter.isspace ()
+            for caracter in texto
+        )
+    
+#Crear interfaz
     def crear_interfaz ( self ):
 
 #Titulo
@@ -64,16 +81,25 @@ class ModuloPacientes:
 #Tabla de pacientes
         self.tabla = ttk.Treeview (
             self.contenedor,
-            columns = ( "nombre", "edad", "sexo" ),
+            columns = ( "id", "nombre", "edad", "sexo", "historial" ),
             show = "headings"
         )
 
+        self.tabla.heading ( "id", text = "ID" )
         self.tabla.heading ( "nombre", text = "Nombre" )
         self.tabla.heading ( "edad", text = "Edad" )
         self.tabla.heading ( "sexo", text = "Sexo" )
+        self.tabla.heading ( "historial", text = "Historial" )
+
+        self.tabla.column("id", width=100, anchor="center")
+        self.tabla.column("nombre", width=180, anchor="center")
+        self.tabla.column("edad", width=70, anchor="center")
+        self.tabla.column("sexo", width=100, anchor="center")
+        self.tabla.column("historial", width=250, anchor="w")
 
         self.tabla.pack ( fill = "both", expand = True, padx = 30, pady = 20 )
 
+#Registro de pacientes
     def registrar_paciente ( self ):
 
             nombre = self.nombre.get ().strip ()
@@ -95,26 +121,65 @@ class ModuloPacientes:
                 )
                 return
 
-            if not edad.isdigit () or int ( edad ) <= 0:
+            if not edad.isdigit () or not ( 1 <= int ( edad ) <= 120):
                 messagebox.showwarning(
                     "ERROR",
                     "Ingrese unicamente numeros en edad"
                 )
                 return
+            
+            try:
+#Guardar en sqlite
+                paciente_id = guardar_paciente (
+                    nombre,
+                    int ( edad ),
+                    sexo,
+                    historial
+                )
+#Generar id
+                codigo = generar_id_paciente ( paciente_id )
 
+#Actualizar tabla
+                self.tabla.insert (
+                    "",
+                    "end",
+                    values = ( codigo, nombre, edad, sexo, historial )
+                )
 
+    #Limpiar formulario
+                self.nombre.delete ( 0, "end" )
+                self.edad.delete ( 0, "end" )
+                self.sexo.set ( "" )
+                self.historial.delete ( "1.0", "end" )
+
+                messagebox.showinfo (
+                    "Registro exitoso",
+                    f"Paciente { nombre } registrado correctamente.\n\n ID asignado: { codigo } "
+                )
+
+            except Exception as error:
+
+                messagebox.showerror (
+                        "Error de registro",
+                        f"No se pudo guardar el paciente: \n { error }"
+                    )
+                
+    def cargar_pacientes ( self ):
+
+        paciente = obtener_pacientes ()
+
+        for paciente in paciente:
+
+            paciente_id = generar_id_paciente ( paciente [ 0 ] )
             self.tabla.insert (
                 "",
                 "end",
-                values = ( nombre, edad, sexo )
+                values = ( 
+                    paciente_id,
+                    paciente [ 1 ],
+                    paciente [ 3 ],
+                    paciente [ 2 ],
+                    paciente [ 4 ]
+                )
             )
 
-            self.nombre.delete ( 0, "end" )
-            self.edad.delete ( 0, "end" )
-            self.sexo.set ( "" )
-            self.historial.delete ( "1.0", "end" )
-
-            messagebox.showinfo (
-                "Registro exitoso",
-                f"Paciente { nombre } registrado correctamente"
-            )

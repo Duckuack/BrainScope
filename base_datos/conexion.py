@@ -5,17 +5,17 @@ from pathlib import Path
 RUTA_PROYECTO = Path ( __file__ ).resolve ().parent.parent
 
 #Ubicacion de la base de datos
-RUTA_BD = RUTA_PROYECTO /"datos" / "brinscope.db"
+RUTA_BD = RUTA_PROYECTO /"datos" / "brainscope.db"
 
 
 def conectar ():
 
-    RUTA_BD.Parent.mkdir ( parents = True, exist_ok = True )
+    RUTA_BD.parent.mkdir ( parents = True, exist_ok = True )
     conexion = sqlite3.connect ( RUTA_BD )
     conexion.execute ( "PRAGMA foreign_keys = ON " )
     return conexion
 
-def crear_tabla ():
+def crear_tablas ():
 
     conexion = conectar ()
     cursor = conexion.cursor ()
