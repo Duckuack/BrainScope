@@ -17,7 +17,7 @@ def guardar_estudio (
         INSERT INTO estudios (
         paciente_id,
         frecuencia_cardiaca,
-        freceuncia_respiratoria,
+        frecuencia_respiratoria,
         temperatura,
         presion_arterial,
         saturacion_oxigeno,
