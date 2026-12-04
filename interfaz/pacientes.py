@@ -3,7 +3,10 @@ from tkinter import ttk, messagebox
 from base_datos.pacientes_db import (
     guardar_paciente,
     obtener_pacientes,
-    generar_id_paciente
+    obtener_pacientes_por_id,
+    generar_id_paciente,
+    actualizar_paciente,
+    eliminar_paciente
 )
 
 class ModuloPacientes:
@@ -69,14 +72,23 @@ class ModuloPacientes:
         self.historial.grid ( row = 3, column = 1, padx = 10 )
 
 #Boton
-        tk.Button (
+        self.boton_registrar = tk.Button (
             formulario,
             text = "Aceptar",
             font = ( "Arial", 12 ),
             bg = "#F2F4F7",
             fg = "white",
             command = self.registrar_paciente
-        ).grid ( row = 4, column = 1, sticky = "e", padx = 10, ipadx = 0, ipady = 0 )
+        )
+
+        self.boton_registrar.grid (
+            row = 4,
+            column = 1,
+            sticky = "e",
+            padx = 10,
+            ipadx = 0,
+            ipady = 0 
+        )
 
 #Tabla de pacientes
         self.tabla = ttk.Treeview (
@@ -97,6 +109,28 @@ class ModuloPacientes:
         self.tabla.column("sexo", width=100, anchor="center")
         self.tabla.column("historial", width=250, anchor="w")
 
+        marco_botones = tk.Frame ( self.contenedor )
+        marco_botones.pack ( pady = 10 )
+
+        tk.Button (
+            marco_botones,
+            text = "Editar paciente",
+            command = self.editar_seleccionado,
+            bg = "#2980B9",
+            fg = "white",
+            width = 20,
+            font = ("Arial", 10, "bold" )
+        ).pack ( side = "left", padx = 5 )
+
+        tk.Button (
+            marco_botones,
+            text = "Eliminar paciente",
+            command = self.eliminar_seleccionado,
+            bg = "#C0392B",
+            fg = "white",
+            width = 18
+        ).pack ( side = "left", padx = 5 )
+
         self.tabla.pack ( fill = "both", expand = True, padx = 30, pady = 20 )
 
 #Registro de pacientes
@@ -114,7 +148,10 @@ class ModuloPacientes:
                 )
                 return
             
-            if not nombre.isalpha ():
+            if not all (
+                caracter.isalpha () or caracter.isspace ()
+                for caracter in nombre
+            ):
                 messagebox.showwarning(
                     "ERROR",
                     "Ingrese unicamente letras en nombre"
@@ -143,10 +180,11 @@ class ModuloPacientes:
                 self.tabla.insert (
                     "",
                     "end",
+                    iid = str ( paciente_id ),
                     values = ( codigo, nombre, edad, sexo, historial )
                 )
 
-    #Limpiar formulario
+#Limpiar formulario
                 self.nombre.delete ( 0, "end" )
                 self.edad.delete ( 0, "end" )
                 self.sexo.set ( "" )
@@ -166,14 +204,18 @@ class ModuloPacientes:
                 
     def cargar_pacientes ( self ):
 
-        paciente = obtener_pacientes ()
+        for elemento in self.tabla.get_children ():
+            self.tabla.delete ( elemento )
 
-        for paciente in paciente:
+        pacientes = obtener_pacientes ()
+
+        for paciente in pacientes:
 
             paciente_id = generar_id_paciente ( paciente [ 0 ] )
             self.tabla.insert (
                 "",
                 "end",
+                iid = str ( paciente [ 0 ],),
                 values = ( 
                     paciente_id,
                     paciente [ 1 ],
@@ -183,3 +225,133 @@ class ModuloPacientes:
                 )
             )
 
+    def editar_seleccionado ( self ):
+
+        self.boton_registrar.config (
+            text = "Guardar cambios",
+            command = self.guardar_cambios
+        )
+
+        seleccionado = self.tabla.selection ()
+
+        if not seleccionado:
+            messagebox.showwarning (
+                "Sin seleccion",
+                "Selecciona un paciente para editar."
+            )
+            return
+
+        paciente_id = int ( seleccionado [ 0 ] )
+        paciente = obtener_pacientes_por_id ( paciente_id)
+
+        if paciente is None:
+            messagebox.showerror (
+                "Error",
+                "No se encontro al paciente"
+            )
+            return
+
+        self.id_editando = paciente_id
+
+        self.nombre.delete ( 0, tk.END )
+        self.nombre.insert ( 0, paciente [ 1 ] )
+
+        self.edad.delete ( 0, tk.END )
+        self.edad.insert ( 0, paciente [ 3 ] )
+
+        self.sexo.set ( paciente [ 2 ] )
+
+        self.historial.delete ( "1.0", tk.END )
+        self.historial.insert ( "1.0", paciente [ 4 ] or "" )
+        self.boton_registrar.config ( text = "Guardar cambios" )
+        
+
+    def eliminar_seleccionado ( self ):
+
+        seleccionado = self.tabla.selection ()
+
+        if not seleccionado:
+            messagebox.showwarning (
+                "Sin seleccion",
+                "Selecciona un paciente de la tabla"
+            )
+            return
+
+        confirmar = messagebox.askyesno (
+            "Confirmar eliminacion",
+            "¿Estas seguro que deseas eliminar al paciente?"
+        )
+
+        if not confirmar:
+            return
+
+        try:
+
+            paciente_id = int ( seleccionado [ 0 ] )
+            eliminar_paciente ( paciente_id )
+            self.tabla.delete ( seleccionado [ 0 ] )
+
+            messagebox.showinfo (
+                "Elimincion exitosa",
+                "El paciente fue eliminado correctamente."
+            )
+        except Exception as error:
+            messagebox.showerror (
+                "Error",
+                f"No se puede eliminar el paciente: \n { error }"
+            )
+
+    def guardar_cambios ( self ):
+
+        nombre = self.nombre.get ().strip ()
+        edad = self.edad.get ().strip ()
+        sexo = self.sexo.get ()
+        historial = self.historial.get ( "1.0", tk.END).strip ()
+
+        if not nombre or not edad or not sexo:
+            messagebox.showwarning (
+                "Datos incompletos",
+                "Completa los campos obligatorios"
+            )
+            return
+
+        try:
+            edad = int ( edad )
+
+            if edad <= 0:
+                raise ValueError
+
+            actualizar_paciente (
+                self.id_editando,
+                nombre,
+                edad,
+                sexo,
+                historial
+            )
+
+            messagebox.showinfo (
+                "Actualizacion exitosa",
+                "Los datos del paciente se actualizaron correctamente"
+            )
+
+            self.id_editando = None
+            self.cargar_pacientes ()
+            self.limpiar_formulario ()
+
+            self.boton_registrar.config (
+                text = "Aceptar",
+                command = self.registrar_paciente
+            )
+
+        except ValueError:
+            messagebox.showerror (
+                "Edad invalida",
+                "Ingresa una edad valida"
+            )
+
+    def limpiar_formulario(self):
+
+        self.nombre.delete(0, tk.END)
+        self.edad.delete(0, tk.END)
+        self.sexo.set("")
+        self.historial.delete("1.0", tk.END)

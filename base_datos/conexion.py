@@ -22,12 +22,30 @@ def crear_tablas ():
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS pacientes (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        nombre TEXT NOT NULL,
-        edad INTEGER NOT NULL,
-        sexo TEXT NOT NULL,
-        historial TEXT,
-        fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre TEXT NOT NULL,
+            edad INTEGER NOT NULL,
+            sexo TEXT NOT NULL,
+            historial TEXT,
+            fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS estudios (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            paciente_id INTEGER NOT NULL,
+            fecha_estudio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            frecuencia_cardiaca REAL,
+            frecuencia_respiratoria REAL,
+            temperatura REAL,
+            presion_arterial TEXT,
+            saturacion_oxigeno REAL,
+            observaciones TEXT,
+            archivo_csv TEXT,
+            FOREIGN KEY (paciente_id)
+                REFERENCES pacientes(id)
+                ON DELETE CASCADE
         )
     """)
 

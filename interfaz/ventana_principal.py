@@ -1,6 +1,7 @@
 
 import tkinter as tk
 from interfaz.pacientes import ModuloPacientes
+from interfaz.estudios import ModuloEstudios
 
 
 class VentanaPrincipal:
@@ -98,6 +99,10 @@ class VentanaPrincipal:
 
         if seccion == "Pacientes":
             ModuloPacientes ( self.contenido )
+
+        elif seccion == "Estudios EEG":
+            ModuloEstudios ( self.contenido )
+
 
         else:
             tk.Label (
