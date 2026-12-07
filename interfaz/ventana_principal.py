@@ -2,6 +2,7 @@
 import tkinter as tk
 from interfaz.pacientes import ModuloPacientes
 from interfaz.estudios import ModuloEstudios
+from interfaz.graficador import ModuloGraficador
 
 
 class VentanaPrincipal:
@@ -102,6 +103,9 @@ class VentanaPrincipal:
 
         elif seccion == "Estudios EEG":
             ModuloEstudios ( self.contenido )
+
+        elif seccion == "Analisis EEG":
+            ModuloGraficador ( self.contenido )
 
 
         else:
