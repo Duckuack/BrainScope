@@ -50,7 +50,7 @@ def obtener_estudios_por_paciente ( paciente_id ):
         SELECT *
         FROM estudios
         WHERE paciente_id = ?
-        ORDER BY fecha_estudios DESC
+        ORDER BY id DESC
     """, ( paciente_id, ) )
 
     estudios = cursor.fetchall ()

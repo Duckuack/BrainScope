@@ -75,7 +75,7 @@ class ModuloEstudios:
         self.frecuencia_cardiaca = tk.Entry ( formulario )
         self.frecuencia_cardiaca.grid ( row= 1, column = 1, padx = 10, pady = 8 )
 
-#Frecuecnia respiratoria
+#Frecuencia respiratoria
         tk.Label (
             formulario,
             text = "Frecuencia respiratoria",

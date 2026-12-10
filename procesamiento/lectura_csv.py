@@ -73,6 +73,6 @@ def leer_csv_eeg ( ruta_archivo, frecuencia_muestreo = 250.0 ):
         "tiempo": tiempo,
         "canales": canales,
         "nombre_canales": columnas_canales,
-        "frecuecnia_estimada": frecuencia_estimada,
+        "frecuencia_estimada": frecuencia_estimada,
         "num_muestras": len ( tiempo ),
     }
