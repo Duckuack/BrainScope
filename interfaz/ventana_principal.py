@@ -3,7 +3,9 @@ import tkinter as tk
 from interfaz.pacientes import ModuloPacientes
 from interfaz.estudios import ModuloEstudios
 from interfaz.graficador import ModuloGraficador
-
+from interfaz.comparador import ModuloComparador
+from interfaz.analisis import ModuloAnalisis
+from interfaz.reportes import ModuloReportes
 
 class VentanaPrincipal:
 
@@ -65,11 +67,12 @@ class VentanaPrincipal:
         )
 
         secciones = [
-            "Inicio",
             "Pacientes",
             "Estudios EEG",
+            "Analisis EEG",
             "Comparacion",
-            "Analisis EEG"
+            "Espectro FFT",
+            "Reportes"
         ]
 
         for seccion in secciones:
@@ -91,7 +94,7 @@ class VentanaPrincipal:
 
             boton.pack ( fill = "x" )
 
-        self.mostrar_seccion ( "Inicio" )
+        self.mostrar_seccion ( "Pacientes" )
 
     def mostrar_seccion ( self, seccion ):
 
@@ -106,6 +109,15 @@ class VentanaPrincipal:
 
         elif seccion == "Analisis EEG":
             ModuloGraficador ( self.contenido )
+
+        elif seccion == "Comparacion":
+            ModuloComparador ( self.contenido )
+
+        elif seccion == "Espectro FFT":
+            ModuloAnalisis ( self.contenido )
+            
+        elif seccion == "Reportes":
+            ModuloReportes ( self.contenido )
 
 
         else:

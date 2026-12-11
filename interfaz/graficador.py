@@ -47,7 +47,7 @@ class ModuloGraficador:
 
         self.combo_pacientes = ttk.Combobox ( fila_selectores, state = "readonly", width = 22 )
         self.combo_pacientes.pack ( side = "left", padx = ( 0, 20 ) )
-        self.combo_pacientes.bind ( "<<Combobox Selected>>", self.al_seleccionar_paciente )
+        self.combo_pacientes.bind ( "<<ComboboxSelected>>", self.al_seleccionar_paciente )
 
         tk.Label (
             fila_selectores,
